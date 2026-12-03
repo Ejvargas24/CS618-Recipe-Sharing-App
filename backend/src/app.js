@@ -10,7 +10,7 @@ app.use(cors())
 recipesRoutes(app)
 
 app.get('/', (req, res) => {
-  res.send('Hello from Express Live!')
+  res.send('Hello from Express Live again!')
 })
 
 export { app }
