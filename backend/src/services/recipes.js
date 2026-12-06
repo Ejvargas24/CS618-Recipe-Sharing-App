@@ -1,7 +1,7 @@
 import { Recipe } from '../db/models/recipe.js'
 
-export async function createRecipe({ title, author, contents, tags }) {
-  const recipe = new Recipe({ title, author, contents, tags })
+export async function createRecipe(userId, { title, contents, tags }) {
+  const recipe = new Recipe({ title, author: userId, contents, tags })
   return await recipe.save()
 }
 
@@ -27,15 +27,16 @@ export async function getRecipeById(recipeId) {
   return await Recipe.findById(recipeId)
 }
 export async function updateRecipe(
+  userId,
   recipeId,
-  { title, author, contents, tags },
+  { title, contents, tags },
 ) {
   return await Recipe.findOneAndUpdate(
-    { _id: recipeId },
-    { $set: { title, author, contents, tags } },
+    { _id: recipeId, author: userId },
+    { $set: { title, contents, tags } },
     { new: true },
   )
 }
-export async function deleteRecipe(recipeId) {
-  return await Recipe.deleteOne({ _id: recipeId })
+export async function deleteRecipe(userId, recipeId) {
+  return await Recipe.deleteOne({ _id: recipeId, author: userId })
 }
