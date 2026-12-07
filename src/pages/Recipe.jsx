@@ -4,6 +4,7 @@ import { RecipeFilter } from '../components/RecipeFilter.jsx'
 import { RecipeSorting } from '../components/RecipeSorting.jsx'
 import { Header } from '../components/Header.jsx'
 import { useState } from 'react'
+import { Helmet } from 'react-helmet-async'
 
 import { useQuery } from '@tanstack/react-query'
 import { getRecipes } from '../api/recipes.js'
@@ -22,6 +23,13 @@ export function Recipe() {
 
   return (
     <div style={{ padding: 8 }}>
+      <Helmet>
+        <title>Full-Stack React Recipe</title>
+        <meta
+          name='description'
+          content='A blog full of articles about recipes.'
+        />
+      </Helmet>
       <Header />
       <br />
       <hr />

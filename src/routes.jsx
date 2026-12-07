@@ -9,7 +9,8 @@ import {
 import { getUserInfo } from './api/users.js'
 
 import { useLoaderData } from 'react-router-dom'
-import { getRecipes } from './api/recipes.js'
+import { getRecipes, getRecipeById } from './api/recipes.js'
+import { ViewRecipe } from './pages/ViewRecipe.jsx'
 
 export const routes = [
   {
@@ -51,5 +52,33 @@ export const routes = [
   {
     path: '/login',
     element: <Login />,
+  },
+  {
+    path: '/recipe/:recipeId/:slug?',
+    loader: async ({ params }) => {
+      const recipeId = params.recipeId
+      const queryClient = new QueryClient()
+      const recipe = await getRecipeById(recipeId)
+      await queryClient.prefetchQuery({
+        queryKey: ['recipe', recipeId],
+        queryFn: () => recipe,
+      })
+      if (recipe?.author) {
+        await queryClient.prefetchQuery({
+          queryKey: ['users', recipe.author],
+          queryFn: () => getUserInfo(recipe.author),
+        })
+      }
+      return { dehydratedState: dehydrate(queryClient), recipeId }
+    },
+
+    Component() {
+      const { dehydratedState, recipeId } = useLoaderData()
+      return (
+        <HydrationBoundary state={dehydratedState}>
+          <ViewRecipe recipeId={recipeId} />
+        </HydrationBoundary>
+      )
+    },
   },
 ]
