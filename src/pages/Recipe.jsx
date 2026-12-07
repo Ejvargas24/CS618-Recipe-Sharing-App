@@ -1,12 +1,12 @@
-import { CreateRecipe } from './components/CreateRecipe.jsx'
-import { RecipeList } from './components/RecipeList.jsx'
-import { RecipeFilter } from './components/RecipeFilter.jsx'
-import { RecipeSorting } from './components/RecipeSorting.jsx'
-
+import { CreateRecipe } from '../components/CreateRecipe.jsx'
+import { RecipeList } from '../components/RecipeList.jsx'
+import { RecipeFilter } from '../components/RecipeFilter.jsx'
+import { RecipeSorting } from '../components/RecipeSorting.jsx'
+import { Header } from '../components/Header.jsx'
 import { useState } from 'react'
 
 import { useQuery } from '@tanstack/react-query'
-import { getRecipes } from './api/recipes.js'
+import { getRecipes } from '../api/recipes.js'
 
 export function Recipe() {
   const [author, setAuthor] = useState('')
@@ -22,6 +22,9 @@ export function Recipe() {
 
   return (
     <div style={{ padding: 8 }}>
+      <Header />
+      <br />
+      <hr />
       <CreateRecipe />
       <br />
       <hr />

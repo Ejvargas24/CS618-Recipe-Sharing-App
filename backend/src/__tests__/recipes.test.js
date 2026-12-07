@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { describe, expect, test, beforeEach } from '@jest/globals'
+import { describe, expect, test, beforeEach, beforeAll } from '@jest/globals'
 import {
   createRecipe,
   listAllRecipes,
@@ -10,17 +10,22 @@ import {
   deleteRecipe,
 } from '../services/recipes.js'
 import { Recipe } from '../db/models/recipe.js'
+import { createUser } from '../services/users.js'
 
-const sampleRecipes = [
-  { title: 'Learning Redux', author: 'Daniel Bugl', tags: ['redux'] },
-  { title: 'Learn React Hooks', author: 'Daniel Bugl', tags: ['react'] },
-  {
-    title: 'Full-Stack React Projects',
-    author: 'Daniel Bugl',
-    tags: ['react', 'nodejs'],
-  },
-  { title: 'Guide to TypeScript' },
-]
+let testUser = null
+let sampleRecipes = []
+beforeAll(async () => {
+  testUser = await createUser({ username: 'sample', password: 'user' })
+  sampleRecipes = [
+    { title: 'Learning Redux', author: testUser._id, tags: ['redux'] },
+    { title: 'Learn React Hooks', author: testUser._id, tags: ['react'] },
+    {
+      title: 'Full-Stack React Projects',
+      author: testUser._id,
+      tags: ['react', 'nodejs'],
+    },
+  ]
+})
 
 let createdSampleRecipes = []
 beforeEach(async () => {
@@ -34,7 +39,7 @@ beforeEach(async () => {
 
 describe('deleting recipes', () => {
   test('should remove the recipe from the database', async () => {
-    const result = await deleteRecipe(createdSampleRecipes[0]._id)
+    const result = await deleteRecipe(testUser._id, createdSampleRecipes[0]._id)
     expect(result.deletedCount).toEqual(1)
     const deletedRecipe = await Recipe.findById(createdSampleRecipes[0]._id)
     expect(deletedRecipe).toEqual(null)
@@ -48,24 +53,24 @@ describe('deleting recipes', () => {
 
 describe('updating recipes', () => {
   test('should update the specified property', async () => {
-    await updateRecipe(createdSampleRecipes[0]._id, {
-      author: 'Test Author',
+    await updateRecipe(testUser._id, createdSampleRecipes[0]._id, {
+      contents: 'some content change here',
     })
     const updatedRecipe = await Recipe.findById(createdSampleRecipes[0]._id)
-    expect(updatedRecipe.author).toEqual('Test Author')
+    expect(updatedRecipe.contents).toEqual('some content change here')
   })
 
   test('should not update other properties', async () => {
-    await updateRecipe(createdSampleRecipes[0]._id, {
-      author: 'Test Author',
+    await updateRecipe(testUser._id, createdSampleRecipes[0]._id, {
+      contents: 'some content change here',
     })
     const updatedRecipe = await Recipe.findById(createdSampleRecipes[0]._id)
     expect(updatedRecipe.title).toEqual('Learning Redux')
   })
 
   test('should update the updatedAt timestamp', async () => {
-    await updateRecipe(createdSampleRecipes[0]._id, {
-      author: 'Test Author',
+    await updateRecipe(testUser._id, createdSampleRecipes[0]._id, {
+      contents: 'some content change here',
     })
     const updatedRecipe = await Recipe.findById(createdSampleRecipes[0]._id)
     expect(updatedRecipe.updatedAt.getTime()).toBeGreaterThan(
@@ -74,9 +79,13 @@ describe('updating recipes', () => {
   })
 
   test('should fail if the id does not exist', async () => {
-    const recipe = await updateRecipe('000000000000000000000000', {
-      author: 'Test Author',
-    })
+    const recipe = await updateRecipe(
+      testUser._id,
+      '000000000000000000000000',
+      {
+        contents: 'some content change here',
+      },
+    )
     expect(recipe).toEqual(null)
   })
 })
@@ -124,7 +133,7 @@ describe('listing recipes', () => {
     expect(recipes.length).toBe(1)
   })
   test('should be able to filter recipes by author', async () => {
-    const recipes = await listRecipesByAuthor('Daniel Bugl')
+    const recipes = await listRecipesByAuthor(testUser.username)
     expect(recipes.length).toBe(3)
   })
 })
@@ -133,11 +142,10 @@ describe('creating recipes', () => {
   test('with all parameters should succeed', async () => {
     const recipe = {
       title: 'Hello Mongoose!',
-      author: 'Daniel Bugl',
       contents: 'This recipe is stored in a MongoDB database using Mongoose.',
       tags: ['mongoose', 'mongodb'],
     }
-    const createdRecipe = await createRecipe(recipe)
+    const createdRecipe = await createRecipe(testUser._id, recipe)
     expect(createdRecipe._id).toBeInstanceOf(mongoose.Types.ObjectId)
     const foundRecipe = await Recipe.findById(createdRecipe._id)
     expect(foundRecipe).toEqual(expect.objectContaining(recipe))
@@ -147,12 +155,11 @@ describe('creating recipes', () => {
 
   test('without title should fail', async () => {
     const recipe = {
-      author: 'Daniel Bugl',
       contents: 'Recipe with no title',
       tags: ['empty'],
     }
     try {
-      await createRecipe(recipe)
+      await createRecipe(testUser._id, recipe)
     } catch (err) {
       expect(err).toBeInstanceOf(mongoose.Error.ValidationError)
       expect(err.message).toContain('`title` is required')
@@ -163,7 +170,7 @@ describe('creating recipes', () => {
     const recipe = {
       title: 'Only a title',
     }
-    const createdRecipe = await createRecipe(recipe)
+    const createdRecipe = await createRecipe(testUser._id, recipe)
     expect(createdRecipe._id).toBeInstanceOf(mongoose.Types.ObjectId)
   })
 })

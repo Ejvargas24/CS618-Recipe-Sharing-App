@@ -1,7 +1,8 @@
 import { Recipe } from '../db/models/recipe.js'
+import { User } from '../db/models/user.js'
 
-export async function createRecipe(userId, { title, contents, tags }) {
-  const recipe = new Recipe({ title, author: userId, contents, tags })
+export async function createRecipe(userId, { title, contents, tags, image }) {
+  const recipe = new Recipe({ title, author: userId, contents, tags, image })
   return await recipe.save()
 }
 
@@ -16,8 +17,10 @@ export async function listAllRecipes(options) {
   return await listRecipes({}, options)
 }
 
-export async function listRecipesByAuthor(author, options) {
-  return await listRecipes({ author }, options)
+export async function listRecipesByAuthor(authorUsername, options) {
+  const user = await User.findOne({ username: authorUsername })
+  if (!user) return []
+  return await listRecipes({ author: user._id }, options)
 }
 
 export async function listRecipesByTag(tags, options) {
