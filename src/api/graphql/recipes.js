@@ -6,6 +6,7 @@ export const RECIPE_FIELDS = gql`
     title
     contents
     tags
+    likes
     updatedAt
     createdAt
   }
@@ -34,6 +35,15 @@ export const CREATE_RECIPE = gql`
     createRecipe(title: $title, contents: $contents, tags: $tags) {
       id
       title
+    }
+  }
+`
+
+export const RECIPE_LIKES = gql`
+  mutation recipeLikes($id: ID!) {
+    recipeLikes(id: $id) {
+      id
+      likes
     }
   }
 `

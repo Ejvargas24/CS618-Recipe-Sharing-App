@@ -44,7 +44,7 @@ export async function deleteRecipe(userId, recipeId) {
   return await Recipe.deleteOne({ _id: recipeId, author: userId })
 }
 
-export async function incrementRecipeLikes(recipeId) {
+export async function recipeLikes(recipeId) {
   return await Recipe.findByIdAndUpdate(
     recipeId,
     { $inc: { likes: 1 } },

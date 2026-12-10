@@ -6,7 +6,7 @@ import {
   createRecipe,
   updateRecipe,
   deleteRecipe,
-  incrementRecipeLikes,
+  recipeLikes,
 } from '../services/recipes.js'
 
 import { requireAuth } from '../middleware/jwt.js'
@@ -47,7 +47,7 @@ export function recipesRoutes(app) {
 
   app.post('/api/v1/recipes/:id/likes', requireAuth, async (req, res) => {
     try {
-      const recipe = await incrementRecipeLikes(req.params.id)
+      const recipe = await recipeLikes(req.params.id)
       if (!recipe) return res.sendStatus(404)
       return res.json({ likes: recipe.likes })
     } catch (err) {

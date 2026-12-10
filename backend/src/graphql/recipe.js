@@ -6,7 +6,7 @@ title: String!
 author: User
 contents: String
 tags: [String!]
-
+likes: Int!
 createdAt: Float
 updatedAt: Float
 }
@@ -16,5 +16,6 @@ export const recipeResolver = {
     author: async (recipe) => {
       return await getUserInfoById(recipe.author)
     },
+    likes: (recipe) => recipe.likes ?? 0,
   },
 }

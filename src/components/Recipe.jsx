@@ -9,6 +9,7 @@ export function Recipe({
   author,
   id,
   image,
+  likes = 0,
   fullRecipe = false,
 }) {
   return (
@@ -20,6 +21,7 @@ export function Recipe({
           <h3>{title}</h3>
         </Link>
       )}
+      {!fullRecipe && <p>Likes: {likes}</p>}
       {fullRecipe && <div>{contents}</div>}
       {author && (
         <em>
@@ -38,5 +40,6 @@ Recipe.propTypes = {
   image: PropTypes.string,
   author: PropTypes.shape(User.propTypes),
   id: PropTypes.string.isRequired,
+  likes: PropTypes.number,
   fullRecipe: PropTypes.bool,
 }
