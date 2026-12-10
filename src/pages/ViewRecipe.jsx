@@ -8,6 +8,8 @@ import { RecipeStats } from '../components/RecipeStats.jsx'
 import { getUserInfo } from '../api/users.js'
 import { Helmet } from 'react-helmet-async'
 
+import { Likes } from '../components/Likes.jsx'
+
 import { useEffect, useState } from 'react'
 import { postTrackEvent } from '../api/events.js'
 
@@ -72,6 +74,7 @@ export function ViewRecipe({ recipeId }) {
         </Helmet>
       )}
       <Header />
+      {recipe && <Likes recipeId={recipeId} initialLikes={recipe.likes ?? 0} />}
       <br />
       <hr />
       <Link to='/'>Back to main page</Link>

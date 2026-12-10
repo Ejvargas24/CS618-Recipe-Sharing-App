@@ -23,3 +23,17 @@ export const createRecipeOld = async (token, recipe) => {
   })
   return await res.json()
 }
+
+export const incrementRecipeLikes = async (token, recipeId) => {
+  const res = await fetch(
+    `${import.meta.env.VITE_BACKEND_URL}/recipes/${recipeId}/likes`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  )
+  if (!res.ok) throw new Error('Like did not save successfully')
+  return await res.json()
+}

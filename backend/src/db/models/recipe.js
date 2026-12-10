@@ -6,6 +6,7 @@ const recipeSchema = new Schema(
     contents: String,
     image: String,
     tags: [String],
+    likes: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
 )
