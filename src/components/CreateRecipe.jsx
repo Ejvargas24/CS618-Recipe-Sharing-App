@@ -1,8 +1,18 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+//import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext.jsx'
 
-import { createRecipe } from '../api/recipes.js'
+//import { createRecipeOld } from '../api/recipes.js'
+
+import { Link } from 'react-router-dom'
+import slug from 'slug'
+
+import { useMutation as useGraphQLMutation } from '@apollo/client/react/index.js'
+import {
+  CREATE_RECIPE,
+  GET_RECIPES,
+  GET_RECIPES_BY_AUTHOR,
+} from '../api/graphql/recipes.js'
 
 export function CreateRecipe() {
   const [title, setTitle] = useState('')
@@ -10,17 +20,23 @@ export function CreateRecipe() {
   const [image, setImage] = useState('')
 
   const [token] = useAuth()
+  const [createRecipe, { loading, data }] = useGraphQLMutation(CREATE_RECIPE, {
+    variables: { title, contents },
+    context: { headers: { Authorization: `Bearer ${token}` } },
+    refetchQueries: [GET_RECIPES, GET_RECIPES_BY_AUTHOR],
+  })
 
-  const queryClient = useQueryClient()
+  /*const queryClient = useQueryClient()
 
   const createRecipeMutation = useMutation({
-    mutationFn: () => createRecipe(token, { title, contents, image }),
+    mutationFn: () => createRecipeOld(token, { title, contents, image }),
     onSuccess: () => queryClient.invalidateQueries(['recipes']), //this is added so it automatically refreshes the post section
-  })
+  }) */
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    createRecipeMutation.mutate()
+    createRecipe()
+    //createRecipeMutation.mutate()
   }
   if (!token) return <div>Please log in to create new recipes.</div>
 
@@ -47,13 +63,21 @@ export function CreateRecipe() {
       <br />
       <input
         type='submit'
-        value={createRecipeMutation.isPending ? 'Creating....' : 'Create'}
-        disabled={!title}
+        value={loading ? 'Creating....' : 'Create'}
+        disabled={!title || loading}
       />
-      {createRecipeMutation.isSuccess ? (
+      {data?.createRecipe ? (
         <>
           <br />
-          Recipe created successfully!
+          Recipe{' '}
+          <Link
+            to={`/recipes/${data.createRecipe.id}/${slug(
+              data.createRecipe.title,
+            )}`}
+          >
+            {data.createRecipe.title}
+          </Link>{' '}
+          created successfully!
         </>
       ) : null}
     </form>

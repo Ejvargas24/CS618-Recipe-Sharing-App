@@ -6,6 +6,7 @@ title: String!
 author: User
 contents: String
 tags: [String!]
+
 createdAt: Float
 updatedAt: Float
 }

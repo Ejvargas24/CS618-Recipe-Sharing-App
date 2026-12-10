@@ -1,0 +1,4 @@
+{
+  "schema": "https://animated-space-fishstick-9r4559j4rqv394p5-3000.app.github.dev/graphql",
+  "documents": "src/api/graphql/**/*.{js,jsx}"
+}
