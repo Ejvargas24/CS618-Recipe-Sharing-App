@@ -17,7 +17,7 @@ export const mutationResolver = {
     loginUser: async (parent, { username, password }) => {
       return await loginUser({ username, password })
     },
-    createRecipe: async (parent, { title, contents, tags }, { auth }) => {
+    createRecipe: async (parent, { title, contents, tags }, { auth, io }) => {
       if (!auth) {
         throw new GraphQLError(
           'You need to be authenticated to perform this action.',
@@ -28,7 +28,9 @@ export const mutationResolver = {
           },
         )
       }
-      return await createRecipe(auth.sub, { title, contents, tags })
+      const recipe = await createRecipe(auth.sub, { title, contents, tags })
+      io.emit('recipeAdded', recipe)
+      return recipe
     },
     recipeLikes: async (parent, { id }, { auth }) => {
       if (!auth) {

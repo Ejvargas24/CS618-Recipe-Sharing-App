@@ -5,9 +5,14 @@ import bodyParser from 'body-parser'
 import cors from 'cors'
 import { eventRoutes } from './routes/events.js'
 
+import { createServer } from 'node:http'
+import { Server } from 'socket.io'
+
 import { ApolloServer } from '@apollo/server'
 import { expressMiddleware } from '@apollo/server/express4'
 import { typeDefs, resolvers } from './graphql/index.js'
+
+import { handleSocket } from './socket.js'
 
 import { optionalAuth } from './middleware/jwt.js'
 
@@ -25,7 +30,7 @@ apolloServer.start().then(() =>
     optionalAuth,
     expressMiddleware(apolloServer, {
       context: async ({ req }) => {
-        return { auth: req.auth }
+        return { auth: req.auth, io: req.app.get('io') }
       },
     }),
   ),
@@ -39,4 +44,15 @@ app.get('/', (req, res) => {
   res.send('Hello from Express Live again!')
 })
 
-export { app }
+const server = createServer(app)
+const io = new Server(server, {
+  cors: {
+    origin: '*',
+  },
+})
+handleSocket(io)
+app.set('io', io)
+
+export { server as app }
+
+//export { app }

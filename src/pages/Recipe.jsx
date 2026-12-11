@@ -9,6 +9,8 @@ import { Helmet } from 'react-helmet-async'
 import { useQuery as useGraphQLQuery } from '@apollo/client/react/index.js'
 import { GET_RECIPES, GET_RECIPES_BY_AUTHOR } from '../api/graphql/recipes.js'
 
+import { RecipeNotif } from '../components/RecipeNotif.jsx'
+
 //import { useQuery } from '@tanstack/react-query'
 //import { getRecipes } from '../api/recipes.js'
 
@@ -46,6 +48,8 @@ export function Recipe() {
       <br />
       <hr />
       <CreateRecipe />
+      <hr />
+      <RecipeNotif />
       <br />
       <hr />
       Filter by:
